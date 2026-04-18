@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>MINES PERSPECTIVE | لعبة الألغام الاحترافية</title>
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 20%, #0a0f1c, #03050a);
+      font-family: 'Inter', sans-serif;
+      color: #edf2ff;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    /* custom scroll */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #11161f; }
+    ::-webkit-scrollbar-thumb { background: #f43f5e; border-radius: 10px; }
+
+    /* main container */
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* header + wallet */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: rgba(8, 12, 20, 0.7);
+      backdrop-filter: blur(12px);
+      padding: 1rem 2rem;
+      border-radius: 2rem;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      margin-bottom: 2rem;
+    }
+    .logo h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #F43F5E, #F97316);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .logo span {
+      font-size: 0.7rem;
+      background: #1f2a3a;
+      padding: 0.2rem 0.6rem;
+      border-radius: 50px;
+    }
+    .wallet-card {
+      background: #0f1420e6;
+      border-radius: 1.5rem;
+      padding: 0.6rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      backdrop-filter: blur(4px);
+      border: 1px solid #2a2f42;
+    }
+    .wallet-info {
+      text-align: left;
+    }
+    .wallet-label {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+    }
+    .balance-amount {
+      font-size: 1.7rem;
+      font-weight: 800;
+      font-family: monospace;
+      color: #F43F5E;
+    }
+    .currency {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #facc15;
+    }
+    .reset-btn {
+      background: #2a2f42;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .reset-btn:hover {
+      background: #f43f5e;
+      box-shadow: 0 0 8px #f43f5e;
+    }
+
+    /* two column layout */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 1.8rem;
+    }
+    @media (max-width: 880px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* mines grid */
+    .mines-area {
+      background: #0b0f18cc;
+      backdrop-filter: blur(4px);
+      border-radius: 2rem;
+      padding: 1.5rem;
+      border: 1px solid #262d3e;
+      box-shadow: 0 20px 35px -10px black;
+    }
+    .grid-title {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1.2rem;
+      font-weight: 600;
+    }
+    .mines-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.9rem;
+      aspect-ratio: 5 / 4;
+    }
+    .mine-cell {
+      background: linear-gradient(145deg, #141c28, #0b1018);
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid #2d3445;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+      aspect-ratio: 1 / 1;
+    }
+    .mine-cell:hover:not(.revealed) {
+      transform: scale(0.96);
+      background: #1e2a3a;
+      border-color: #f97316;
+    }
+    .mine-cell.revealed {
+      cursor: default;
+      background: #1e293b;
+    }
+    .mine-cell.bomb {
+      background: #2c0f1a;
+      border-color: #f43f5e;
+      box-shadow: inset 0 0 12px #f43f5e50;
+    }
+    .mine-cell.gem {
+      background: #10382b;
+      border-color: #10b981;
+      color: #2dd4bf;
+    }
+
+    /* control panel */
+    .control-panel {
+      background: #0b0f18cc;
+      backdrop-filter: blur(8px);
+      border-radius: 2rem;
+      padding: 1.5rem;
+      border: 1px solid #2a2f42;
+      display: flex;
+      flex-direction: column;
+      gap: 1.6rem;
+    }
+    .bet-section {
+      background: #05080f70;
+      border-radius: 1.2rem;
+      padding: 1rem;
+    }
+    .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+    .bet-input-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+    .bet-input {
+      flex: 1;
+      background: #0101014d;
+      border: 1px solid #334155;
+      padding: 0.8rem;
+      border-radius: 1.2rem;
+      color: white;
+      font-weight: 600;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+    .half-btn {
+      background: #1e293b;
+      border: none;
+      padding: 0 1rem;
+      border-radius: 1rem;
+      font-weight: bold;
+      color: #facc15;
+      cursor: pointer;
+    }
+    .mines-config {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mines-slider {
+      flex: 1;
+      margin: 0 0.8rem;
+      accent-color: #f43f5e;
+    }
+    .mine-count {
+      background: #f43f5e20;
+      padding: 0.2rem 0.8rem;
+      border-radius: 2rem;
+      font-weight: 800;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    .btn-cashout {
+      background: linear-gradient(95deg, #10b981, #059669);
+      width: 100%;
+      padding: 0.9rem;
+      border: none;
+      border-radius: 1.5rem;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: white;
+    }
+    .btn-newgame {
+      background: #334155;
+      width: 100%;
+      padding: 0.9rem;
+      border: none;
+      border-radius: 1.5rem;
+      font-weight: 700;
+    }
+    .multiplier-box {
+      text-align: center;
+      background: #00000040;
+      border-radius: 1rem;
+      padding: 0.7rem;
+    }
+    .multiplier-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #facc15;
+    }
+    .history-log {
+      margin-top: 0.5rem;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+    }
+    .history-item {
+      background: #11161f;
+      margin: 0.3rem 0;
+      padding: 0.5rem;
+      border-radius: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .win-history {
+      color: #34d399;
+    }
+    .lose-history {
+      color: #f87171;
+    }
+    footer {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 0.7rem;
+      color: #5b6e8c;
+    }
+    button {
+      cursor: pointer;
+      transition: 0.1s linear;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">
+      <h1>MINES<span>VAULT</span></h1>
+      <div style="font-size: 0.7rem;">💣 استخرج الكنوز · تجربة الألغام</div>
+    </div>
+    <div class="wallet-card">
+      <i class="fas fa-wallet fa-2x" style="color:#f97316"></i>
+      <div class="wallet-info">
+        <div class="wallet-label">محفظتي التجريبية</div>
+        <div class="balance-amount" id="balanceDisplay">1000.00</div>
+        <div class="currency">💰 دولار تجريبي</div>
+      </div>
+      <button class="reset-btn" id="resetWalletBtn"><i class="fas fa-sync-alt"></i> إعادة تعيين</button>
+    </div>
+  </div>
+
+  <div class="game-layout">
+    <!-- لعبة ماينس (Mines) -->
+    <div class="mines-area">
+      <div class="grid-title">
+        <span><i class="fas fa-bomb"></i> حقل الألغام 5x5</span>
+        <span id="gameStatusBadge" style="background:#1e293b; padding:0.2rem 0.8rem; border-radius:50px;">🎲 جاهز</span>
+      </div>
+      <div class="mines-grid" id="minesGridContainer"></div>
+      <div class="multiplier-box" style="margin-top: 1rem;">
+        <span class="label">المضاعف الحالي</span>
+        <div class="multiplier-value" id="currentMultiplier">1.00x</div>
+      </div>
+    </div>
+
+    <!-- لوحة التحكم والرهانات -->
+    <div class="control-panel">
+      <div class="bet-section">
+        <div class="label">💰 مبلغ الرهان</div>
+        <div class="bet-input-group">
+          <input type="number" id="betAmountInput" class="bet-input" value="10" step="5" min="1">
+          <button class="half-btn" id="halfBetBtn">½</button>
+          <button class="half-btn" id="doubleBetBtn">×2</button>
+        </div>
+      </div>
+
+      <div class="bet-section">
+        <div class="label">💣 عدد الألغام (3 - 12)</div>
+        <div class="mines-config">
+          <span>3</span>
+          <input type="range" id="minesCountSlider" min="3" max="12" value="5" step="1" class="mines-slider">
+          <span>12</span>
+        </div>
+        <div style="text-align: center; margin-top: 6px;"><span id="minesCountValue" class="mine-count">5 ألغام</span></div>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn-newgame" id="newGameBtn"><i class="fas fa-skull-crossbones"></i> لعبة جديدة</button>
+      </div>
+      <button class="btn-cashout" id="cashoutBtn"><i class="fas fa-hand-holding-usd"></i> سحب الأرباح (CASH OUT)</button>
+
+      <div class="bet-section">
+        <div class="label"><i class="fas fa-history"></i> آخر الجولات</div>
+        <div class="history-log" id="historyLog">
+          <div class="history-item">✨ ابدأ اللعبة واكسب!</div>
+        </div>
+      </div>
+      <div class="label" style="text-align: center;">🕹️ لعبة الألغام: اضغط على المربعات، وتجنب القنابل. كلما زادت الأحجار الكريمة، زاد المضاعف!</div>
+    </div>
+  </div>
+  <footer>⚠️ للترفيه فقط - رصيد تجريبي مؤقت · العب بمسؤولية | Mines Game - استراتيجية الحظ والمخاطرة</footer>
+</div>
+
+<script>
+  // ------------------- STATE --------------------
+  let balance = 1000.0;        // الرصيد التجريبي
+  let currentBet = 10.0;       // الرهان الحالي
+  let minesCount = 5;           // عدد الألغام
+  let gameActive = false;       // هل هناك جولة نشطة؟
+  let currentGameId = null;     // معرف الجولة لتجنب الازدواجية
+  let revealedCells = [];       // المربعات المكشوفة {index, type}
+  let gridData = [];            // 25 عنصر 'gem' أو 'bomb'
+  let betPlacedAmount = 0;      // مبلغ الرهان المبدئي للجولة
+  let currentMultiplier = 1.0;
+  
+  // تاريخ الجولات
+  let gameHistory = []; // {type, bet, profit, multiplier}
+  
+  // DOM elements
+  const balanceSpan = document.getElementById('balanceDisplay');
+  const minesGrid = document.getElementById('minesGridContainer');
+  const minesSlider = document.getElementById('minesCountSlider');
+  const minesCountSpan = document.getElementById('minesCountValue');
+  const betInput = document.getElementById('betAmountInput');
+  const halfBtn = document.getElementById('halfBetBtn');
+  const doubleBtn = document.getElementById('doubleBetBtn');
+  const newGameBtn = document.getElementById('newGameBtn');
+  const cashoutBtn = document.getElementById('cashoutBtn');
+  const resetWalletBtn = document.getElementById('resetWalletBtn');
+  const currentMultiplierSpan = document.getElementById('currentMultiplier');
+  const gameStatusBadge = document.getElementById('gameStatusBadge');
+  const historyLogDiv = document.getElementById('historyLog');
+  
+  // تحديث الرصيد في الواجهة
+  function updateBalanceUI() {
+    balanceSpan.innerText = balance.toFixed(2);
+  }
+  
+  // حساب المضاعف بناءً على الصيغة: (totalCells - mines) / (totalCells - revealedGems)
+  // مستند إلى آلية classic mines: multiplier = ( (25 - mines) / (25 - gemsFound) ) ^ ? لكن الأبسط هو expo multiplicative 
+  // سنستخدم صيغة مشهورة: كلما زاد عدد الأحجار المكشوفة، يزيد المضاعف بشكل أسي لطيف.
+  // multiplier = 1 + (gemsRevealed^2 / (totalCells - mines)) * 0.35 + (gemsRevealed * 0.18)
+  function computeMultiplier(gemsRevealed, totalMines) {
+    if (gemsRevealed === 0) return 1.0;
+    let safeSpots = 25 - totalMines;
+    if (safeSpots <= 0) return 1.0;
+    // صيغة مثيرة: multiplier = (safeSpots / (safeSpots - gemsRevealed)) * (1 + gemsRevealed * 0.05)
+    let ratio = safeSpots / (safeSpots - gemsRevealed);
+    let bonus = 1 + (gemsRevealed * 0.07);
+    let finalMulti = ratio * bonus;
+    if (finalMulti > 100) finalMulti = 100;
+    return Math.floor(finalMulti * 100) / 100;
+  }
+  
+  // إنشاء شبكة جديدة (توزيع عشوائي للألغام)
+  function generateNewGrid(mines) {
+    let total = 25;
+    let bombs = mines;
+    let arr = new Array(total).fill('gem');
+    // ضع القنابل
+    let bombIndices = new Set();
+    while(bombIndices.size < bombs) {
+      let rand = Math.floor(Math.random() * total);
+      bombIndices.add(rand);
+    }
+    bombIndices.forEach(idx => { arr[idx] = 'bomb'; });
+    return arr;
+  }
+  
+  // بدء جولة جديدة (تتطلب وجود رهان والتحقق من الرصيد)
+  function startNewRound() {
+    if (gameActive) {
+      alert("أنهي الجولة الحالية أولاً (إما السحب أو تفجير لغم)");
+      return false;
+    }
+    let betValue = parseFloat(betInput.value);
+    if (isNaN(betValue) || betValue <= 0) {
+      alert("أدخل مبلغ رهان صحيح أكبر من 0");
+      return false;
+    }
+    if (betValue > balance) {
+      alert("الرصيد غير كافي! قم بتعبئة الرصيد التجريبي (إعادة تعيين)");
+      return false;
+    }
+    // خصم الرهان
+    balance -= betValue;
+    updateBalanceUI();
+    betPlacedAmount = betValue;
+    currentBet = betValue;
+    // إعداد شبكة جديدة
+    gridData = generateNewGrid(minesCount);
+    revealedCells = [];
+    gameActive = true;
+    currentMultiplier = 1.0;
+    updateMultiplierUI();
+    gameStatusBadge.innerHTML = "💣 جولة نشطة · اختر مربعاً";
+    gameStatusBadge.style.background = "#f43f5e40";
+    renderGrid();
+    // تسجيل حدث
+    return true;
+  }
+  
+  // عرض الشبكة
+  function renderGrid() {
+    if (!minesGrid) return;
+    minesGrid.innerHTML = '';
+    for (let i = 0; i < 25; i++) {
+      const cell = document.createElement('div');
+      cell.classList.add('mine-cell');
+      const isRevealed = revealedCells.includes(i);
+      if (isRevealed) {
+        cell.classList.add('revealed');
+        if (gridData[i] === 'bomb') {
+          cell.classList.add('bomb');
+          cell.innerHTML = '💣';
+        } else {
+          cell.classList.add('gem');
+          cell.innerHTML = '💎';
+        }
+      } else {
+        cell.innerHTML = '❓';
+      }
+      if (!gameActive) {
+        cell.style.cursor = 'not-allowed';
+        cell.style.opacity = '0.6';
+      } else {
+        cell.style.cursor = 'pointer';
+      }
+      cell.addEventListener('click', (function(index) {
+        return function() { handleCellClick(index); };
+      })(i));
+      minesGrid.appendChild(cell);
+    }
+  }
+  
+  // معالجة الضغط على مربع
+  function handleCellClick(index) {
+    if (!gameActive) {
+      // if not active but grid might be revealed
+      return;
+    }
+    if (revealedCells.includes(index)) {
+      // تم الكشف مسبقاً
+      return;
+    }
+    // كشف المربع
+    revealedCells.push(index);
+    const cellType = gridData[index];
+    if (cellType === 'bomb') {
+      // انفجار: خسارة الجولة
+      gameActive = false;
+      gameStatusBadge.innerHTML = "💥 انفجار! خسرت الجولة 💥";
+      gameStatusBadge.style.background = "#7f1a2e";
+      renderGrid();
+      // إضافة إلى التاريخ خسارة
+      addHistoryRecord('lose', betPlacedAmount, 0, currentMultiplier);
+      // لا إعادة رصيد (تم الخصم بالفعل)
+      // إظهار جميع الألغام
+      revealAllBombs();
+      return;
+    }
+    // حجر كريم -> ناجح
+    let gemsRevealed = revealedCells.filter(idx => gridData[idx] === 'gem').length;
+    let newMulti = computeMultiplier(gemsRevealed, minesCount);
+    currentMultiplier = newMulti;
+    updateMultiplierUI();
+    renderGrid();
+    // تحقق من الفوز الكامل (اكتشاف كل الأحجار)
+    let totalGems = 25 - minesCount;
+    if (gemsRevealed === totalGems) {
+      // فوز كامل! استرداد الرهان + الربح حسب المضاعف
+      let winAmount = betPlacedAmount * currentMultiplier;
+      balance += winAmount;
+      updateBalanceUI();
+      gameActive = false;
+      gameStatusBadge.innerHTML = "🏆 فوز كامل! 🏆";
+      gameStatusBadge.style.background = "#10b981";
+      addHistoryRecord('win', betPlacedAmount, winAmount, currentMultiplier);
+      renderGrid();
+      revealAllGemsAndBombs();
+    } else {
+      // تحديث الواجهة فقط
+      gameStatusBadge.innerHTML = `✨ نجاح! مضاعف ${currentMultiplier}x ✨`;
+    }
+  }
+  
+  // وظيفة السحب (Cash out)
+  function cashOut() {
+    if (!gameActive) {
+      alert("لا توجد جولة نشطة! ابدأ لعبة جديدة.");
+      return;
+    }
+    let gemsFound = revealedCells.filter(idx => gridData[idx] === 'gem').length;
+    if (gemsFound === 0) {
+      alert("لم تقم باكتشاف أي حجر بعد! لا يمكن السحب بدون مكاسب.");
+      return;
+    }
+    let winAmount = betPlacedAmount * currentMultiplier;
+    balance += winAmount;
+    updateBalanceUI();
+    addHistoryRecord('win', betPlacedAmount, winAmount, currentMultiplier);
+    gameActive = false;
+    gameStatusBadge.innerHTML = `💰 تم السحب! ربحت ${winAmount.toFixed(2)} 💰`;
+    gameStatusBadge.style.background = "#facc1550";
+    renderGrid();
+    revealAllBombs(); // اظهار الألغام فقط دون تفعيل
+  }
+  
+  function revealAllBombs() {
+    // بعد الخسارة نظهر كل الألغام للشفافية
+    for (let i = 0; i < 25; i++) {
+      if (gridData[i] === 'bomb' && !revealedCells.includes(i)) {
+        revealedCells.push(i);
+      }
+    }
+    renderGrid();
+  }
+  function revealAllGemsAndBombs() {
+    for (let i = 0; i < 25; i++) {
+      if (!revealedCells.includes(i)) revealedCells.push(i);
+    }
+    renderGrid();
+  }
+  
+  function updateMultiplierUI() {
+    currentMultiplierSpan.innerText = currentMultiplier.toFixed(2) + 'x';
+  }
+  
+  function addHistoryRecord(type, betAmount, profitAmount, multiplier) {
+    gameHistory.unshift({
+      type: type,
+      bet: betAmount,
+      profit: profitAmount,
+      multiplier: multiplier,
+      timestamp: new Date().toLocaleTimeString()
+    });
+    if (gameHistory.length > 12) gameHistory.pop();
+    renderHistory();
+  }
+  
+  function renderHistory() {
+    if (!historyLogDiv) return;
+    if (gameHistory.length === 0) {
+      historyLogDiv.innerHTML = '<div class="history-item">✨ لا جولات سابقة، ابدأ اللعب</div>';
+      return;
+    }
+    historyLogDiv.innerHTML = '';
+    gameHistory.slice(0, 10).forEach(rec => {
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      if (rec.type === 'win') {
+        div.innerHTML = `<span><i class="fas fa-trophy"></i> ربح</span><span class="win-history">+${rec.profit.toFixed(2)}$ (x${rec.multiplier})</span>`;
+      } else {
+        div.innerHTML = `<span><i class="fas fa-bomb"></i> خسارة</span><span class="lose-history">-${rec.bet.toFixed(2)}$</span>`;
+      }
+      historyLogDiv.appendChild(div);
+    });
+  }
+  
+  // إعادة تعيين المحفظة (رصيد تجريبي موقت)
+  function resetWallet() {
+    balance = 1000.0;
+    updateBalanceUI();
+    if (!gameActive) {
+      // فقط نعطي إشعار
+    } else {
+      // إذا كانت جولة نشطة ننهيها بالقوة
+      gameActive = false;
+      gameStatusBadge.innerHTML = "🔄 تم إعادة تعيين المحفظة";
+    }
+    addHistoryRecord('lose', 0, 0, 0); // سجل اختياري
+    renderGrid();
+    alert("تم إعادة تعيين المحفظة! رصيدك الآن 1000 دولار تجريبي.");
+  }
+  
+  // تغيير عدد الألغام
+  function setMinesCount(val) {
+    if (gameActive) {
+      alert("لا يمكن تغيير عدد الألغام أثناء الجولة! أنهِ الجولة أولاً.");
+      minesSlider.value = minesCount;
+      minesCountSpan.innerText = minesCount + " ألغام";
+      return;
+    }
+    minesCount = val;
+    minesCountSpan.innerText = minesCount + " ألغام";
+    // إعادة ضبط الشبكة المعروضة بشكل افتراضي للعرض فقط
+    if (!gameActive) {
+      let dummyGrid = generateNewGrid(minesCount);
+      gridData = dummyGrid;
+      revealedCells = [];
+      renderGrid();
+    }
+  }
+  
+  // أحداث الأزرار
+  function initEvents() {
+    newGameBtn.addEventListener('click', () => {
+      if (gameActive) {
+        if (confirm("لديك جولة نشطة! هل تريد التخلي عنها وبدء لعبة جديدة؟")) {
+          // تجاهل الجولة (خسارة الرهان المحجوز)
+          gameActive = false;
+          startNewRound();
+        }
+      } else {
+        startNewRound();
+      }
+    });
+    cashoutBtn.addEventListener('click', cashOut);
+    resetWalletBtn.addEventListener('click', resetWallet);
+    halfBtn.addEventListener('click', () => {
+      let val = parseFloat(betInput.value);
+      if (!isNaN(val)) betInput.value = Math.max(1, val / 2).toFixed(2);
+    });
+    doubleBtn.addEventListener('click', () => {
+      let val = parseFloat(betInput.value);
+      if (!isNaN(val)) betInput.value = Math.min(balance + 100, val * 2).toFixed(2);
+    });
+    minesSlider.addEventListener('input', (e) => {
+      let newVal = parseInt(e.target.value);
+      minesCountSpan.innerText = newVal + " ألغام";
+      if (!gameActive) {
+        minesCount = newVal;
+        let previewGrid = generateNewGrid(minesCount);
+        gridData = previewGrid;
+        revealedCells = [];
+        renderGrid();
+      } else {
+        // لا نغير الشبكة الحية
+        minesSlider.value = minesCount;
+        minesCountSpan.innerText = minesCount + " ألغام";
+      }
+    });
+    betInput.addEventListener('change', () => {
+      let v = parseFloat(betInput.value);
+      if (isNaN(v) || v <= 0) betInput.value = 1;
+      if (v > balance + 500) betInput.value = balance;
+    });
+  }
+  
+  // تحميل أولي
+  function initGame() {
+    minesCount = 5;
+    minesSlider.value = 5;
+    minesCountSpan.innerText = "5 ألغام";
+    balance = 1000.0;
+    updateBalanceUI();
+    gridData = generateNewGrid(minesCount);
+    revealedCells = [];
+    gameActive = false;
+    currentMultiplier = 1.0;
+    updateMultiplierUI();
+    renderGrid();
+    gameStatusBadge.innerHTML = "🎮 اضغط 'لعبة جديدة' للبدء";
+    renderHistory();
+    initEvents();
+  }
+  
+  initGame();
+</script>
+</body>
+</html>
